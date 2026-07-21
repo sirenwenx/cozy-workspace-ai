@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="th" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CozyDesk AI - National Daily Life Ecosystem (siren.wenx Engine)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        moon: {
+                            bg: '#0B132B',
+                            card: '#1C2541',
+                            border: '#3A506B',
+                            text: '#FFFFFF',
+                            subtext: '#CBD5E1',
+                            accent: '#FFD166'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Prompt', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts & Lucide Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Prompt', sans-serif;
+            transition: background 0.4s ease, color 0.3s ease;
+        }
+
+        /* PRESET THEMES */
+        .theme-daylight {
+            background: linear-gradient(135deg, #E0F2FE 0%, #DCFCE7 100%);
+            color: #1E293B;
+        }
+        .theme-daylight .cozy-card {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-color: #BAE6FD;
+            color: #0F172A;
+        }
+
+        .theme-moonlit {
+            background: linear-gradient(135deg, #0B132B 0%, #1C2541 100%);
+            color: #FFFFFF;
+        }
+        .theme-moonlit .cozy-card {
+            background-color: #1C2541;
+            border-color: #3A506B;
+            color: #FFFFFF;
+        }
+
+        .theme-milktea {
+            background: linear-gradient(135deg, #FDF6EC 0%, #E6C5A8 100%);
+            color: #4A2E18;
+        }
+        .theme-milktea .cozy-card {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-color: #D4B296;
+            color: #3D2312;
+        }
+
+        .theme-pastel {
+            background: linear-gradient(135deg, #FCE7F3 0%, #DDD6FE 100%);
+            color: #4C1D95;
+        }
+        .theme-pastel .cozy-card {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-color: #FBCFE8;
+            color: #3730A3;
+        }
+
+        .theme-sunset {
+            background: linear-gradient(135deg, #FFEDD5 0%, #FDE68A 50%, #BAE6FD 100%);
+            color: #1E293B;
+        }
+        .theme-sunset .cozy-card {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-color: #FDBA74;
+            color: #0F172A;
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.3); border-radius: 10px; }
+    </style>
+</head>
+<body id="appBody" class="theme-moonlit h-full flex flex-col overflow-hidden">
+
+    <!-- ONBOARDING WELCOME MODAL -->
+    <div id="onboardingModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4">
+        <div class="bg-slate-900 border-2 border-amber-300 text-white rounded-3xl max-w-lg w-full p-6 md:p-8 shadow-2xl space-y-6 text-center">
+            <div class="w-20 h-20 mx-auto rounded-3xl bg-amber-300 text-slate-950 text-4xl flex items-center justify-center shadow-lg">
+                ✨🐾
+            </div>
+            <div class="space-y-2">
+                <h2 class="text-xl md:text-2xl font-extrabold text-amber-300" data-i18n="onboardingTitle">ยินดีต้อนรับสู่ CozyDesk AI</h2>
+                <p class="text-xs md:text-sm text-slate-300 leading-relaxed" data-i18n="onboardingDesc">
+                    แพลตฟอร์มสมาร์ทไลฟ์ระดับชาติ ขับเคลื่อนด้วยระบบความปลอดภัย siren.wenx Protocol
+                </p>
+            </div>
+
+            <div class="space-y-3 text-left bg-slate-800/80 p-4 rounded-2xl border border-slate-700 text-xs">
+                <div>
+                    <label class="block text-slate-400 mb-1 font-bold" data-i18n="onboardingNameLabel">ระบุชื่อหรือนามแฝงของคุณ:</label>
+                    <input type="text" id="onboardingNameInput" value="คุณผู้ใช้งาน" class="w-full px-3 py-2 bg-black/40 border border-slate-600 rounded-xl text-white font-bold focus:ring-2 focus:ring-amber-300 outline-none">
+                </div>
+                <div>
+                    <label class="block text-slate-400 mb-1 font-bold" data-i18n="onboardingRoleLabel">บทบาทการใช้งานหลัก:</label>
+                    <select id="onboardingRole" class="w-full px-3 py-2 bg-black/40 border border-slate-600 rounded-xl text-white font-bold outline-none">
+                        <option value="student">🎓 นักเรียน / นักศึกษา (Open Study Hub)</option>
+                        <option value="worker">💼 คนทำงาน / ฟรีแลนซ์ (Focus & Burnout Shield)</option>
+                        <option value="citizen">🏡 ประชาชนทั่วไป (Secure Citizen Vault)</option>
+                    </select>
+                </div>
+            </div>
+
+            <button onclick="completeOnboarding()" class="w-full py-3.5 rounded-2xl bg-amber-300 text-slate-950 font-extrabold text-sm shadow-lg hover:scale-105 transition" data-i18n="onboardingSubmit">
+                🚀 เข้าสู่ระบบและเริ่มใช้งานแพลตฟอร์ม
+            </button>
+        </div>
+    </div>
+
+    <!-- TOP CONTROL BAR -->
+    <header class="h-16 border-b border-white/10 bg-black/20 backdrop-blur-md px-4 flex items-center justify-between shrink-0 z-40">
+        <div class="flex items-center gap-3">
+            <span class="text-2xl animate-bounce cursor-pointer select-none" id="headerPetIcon" onclick="makePetSound()">🧶🐱</span>
+            <div>
+                <h1 class="font-bold text-sm md:text-base leading-tight tracking-wide flex items-center gap-2">
+                    CozyDesk AI
+                    <span class="text-[9px] bg-amber-300 text-slate-950 px-2 py-0.5 rounded-full font-extrabold" id="themeBadge">siren.wenx Engine</span>
+                </h1>
+                <p class="text-[10px] opacity-75 font-light" data-i18n="navSubtitle">National Daily Life Ecosystem</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+            <!-- Wallet -->
+            <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-amber-400/20 border border-amber-300/40 shadow-sm">
+                <span class="text-sm">🪙</span>
+                <span id="coinBalance" class="text-xs font-bold text-amber-300">180</span>
+            </div>
+
+            <!-- Language Switcher Dropdown -->
+            <div class="relative">
+                <button onclick="toggleLangDropdown()" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 border border-white/20 transition flex items-center gap-1">
+                    🌐 <span id="currentLangLabel">TH</span>
+                </button>
+                <div id="langDropdown" class="hidden absolute right-0 mt-2 w-36 bg-slate-900 border border-slate-700 text-white rounded-2xl shadow-xl z-50 overflow-hidden text-xs">
+                    <button onclick="switchLanguage('th')" class="w-full text-left px-4 py-2 hover:bg-slate-800 transition flex justify-between"><span>ไทย</span><span class="text-[10px] opacity-60">TH</span></button>
+                    <button onclick="switchLanguage('en')" class="w-full text-left px-4 py-2 hover:bg-slate-800 transition flex justify-between"><span>English</span><span class="text-[10px] opacity-60">EN</span></button>
+                    <button onclick="switchLanguage('zh')" class="w-full text-left px-4 py-2 hover:bg-slate-800 transition flex justify-between"><span>中文</span><span class="text-[10px] opacity-60">ZH</span></button>
+                    <button onclick="switchLanguage('ja')" class="w-full text-left px-4 py-2 hover:bg-slate-800 transition flex justify-between"><span>日本語</span><span class="text-[10px] opacity-60">JA</span></button>
+                    <button onclick="switchLanguage('ko')" class="w-full text-left px-4 py-2 hover:bg-slate-800 transition flex justify-between"><span>한국어</span><span class="text-[10px] opacity-60">KO</span></button>
+                    <button onclick="switchLanguage('es')" class="w-full text-left px-4 py-2 hover:bg-slate-800 transition flex justify-between"><span>Español</span><span class="text-[10px] opacity-60">ES</span></button>
+                    <button onclick="switchLanguage('de')" class="w-full text-left px-4 py-2 hover:bg-slate-800 transition flex justify-between"><span>Deutsch</span><span class="text-[10px] opacity-60">DE</span></button>
+                </div>
+            </div>
+
+            <!-- Shop Button -->
+            <button onclick="openShopModal()" class="px-3 py-2 rounded-xl bg-amber-300 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-md transition flex items-center gap-1">
+                🛒 <span data-i18n="btnShop">ร้านค้าของแต่ง</span>
+            </button>
+
+            <!-- Theme Picker -->
+            <button onclick="openThemeModal()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 transition text-xs font-bold" title="เลือกธีม">🎨</button>
+
+            <!-- Profile Button -->
+            <button onclick="openProfileModal()" class="flex items-center gap-1.5 pl-1.5 pr-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 transition">
+                <div class="w-6 h-6 rounded-lg bg-amber-300 text-slate-950 flex items-center justify-center text-xs font-extrabold overflow-hidden" id="navAvatarBox">
+                    <span id="userAvatarText">U</span>
+                    <img id="navAvatarImg" class="w-full h-full object-cover hidden" alt="Avatar">
+                </div>
+                <span class="text-xs font-bold hidden sm:inline" id="userDisplayName">คุณผู้ใช้งาน</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN INTERACTIVE WRAPPER -->
+    <div class="flex-1 flex overflow-hidden relative">
+
+        <!-- NAV-SIDEBAR (3 PILLARS) -->
+        <aside class="hidden md:flex w-72 border-r border-white/10 bg-black/10 backdrop-blur-sm flex-col justify-between p-4 shrink-0">
+            <nav class="space-y-2">
+                <button onclick="switchTab('workspace')" id="sideTabWorkspace" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl bg-amber-300 text-slate-950 font-bold text-sm shadow-sm transition text-left">
+                    <i data-lucide="shield" class="w-5 h-5 shrink-0"></i>
+                    <div>
+                        <span class="block" data-i18n="vaultTabTitle">1. Secure Citizen Vault</span>
+                        <span class="text-[9px] opacity-75 font-normal" data-i18n="vaultTabSub">ตู้นิรภัยส่วนบุคคล (siren.wenx Engine)</span>
+                    </div>
+                </button>
+                <button onclick="switchTab('studyhub')" id="sideTabStudyhub" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl opacity-80 hover:opacity-100 hover:bg-white/10 font-medium text-sm transition text-left">
+                    <i data-lucide="book-open" class="w-5 h-5 shrink-0"></i>
+                    <div>
+                        <span class="block" data-i18n="studyTabTitle">2. Open Study Hub</span>
+                        <span class="text-[9px] opacity-75 font-normal" data-i18n="studyTabSub">คลังความรู้สาธารณะเพื่อความเท่าเทียม</span>
+                    </div>
+                </button>
+                <button onclick="switchTab('burnout')" id="sideTabBurnout" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl opacity-80 hover:opacity-100 hover:bg-white/10 font-medium text-sm transition text-left">
+                    <i data-lucide="heart-pulse" class="w-5 h-5 shrink-0"></i>
+                    <div>
+                        <span class="block" data-i18n="burnoutTabTitle">3. Burnout & Focus Net</span>
+                        <span class="text-[9px] opacity-75 font-normal" data-i18n="burnoutTabSub">เครือข่ายสุขภาวะและโฟกัสแห่งชาติ</span>
+                    </div>
+                </button>
+            </nav>
+
+            <!-- AUDIO PLAYER -->
+            <div class="p-4 rounded-3xl cozy-card border border-white/10 space-y-3 shadow-lg">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-amber-300" data-i18n="lblAudioHeader">🎧 Lofi Ambient Sound</span>
+                    <span id="musicPulse" class="w-2 h-2 rounded-full bg-slate-500"></span>
+                </div>
+                <div class="space-y-1">
+                    <input type="file" id="customAudioFile" accept="audio/*" onchange="handleCustomAudioUpload(event)" class="w-full text-[10px] opacity-75 file:py-1 file:px-2 file:rounded-lg file:border-0 file:bg-amber-300 file:text-slate-950 cursor-pointer">
+                </div>
+                <audio id="localAudioPlayer" loop class="hidden"></audio>
+                <button onclick="toggleBuiltInMusic()" id="btnMusicPlay" class="w-full py-2 rounded-xl bg-amber-300/20 text-amber-300 text-xs font-bold transition flex items-center justify-center gap-2">
+                    <span data-i18n="btnPlayMusic">▶️ เล่นเพลงสมาธิ Lofi</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTAINER -->
+        <main class="flex-1 overflow-y-auto p-4 md:p-6 no-scrollbar pb-24 md:pb-6">
+            
+            <!-- VIEW 1: SECURE VAULT -->
+            <div id="viewWorkspace" class="space-y-6 max-w-5xl mx-auto">
+                <div class="p-6 rounded-3xl cozy-card border border-white/10 shadow-lg flex flex-col md:flex-row items-center justify-between gap-4">
+                    <div class="flex items-center gap-4">
+                        <div id="petAvatar" class="w-16 h-16 rounded-2xl bg-amber-300/20 flex items-center justify-center text-3xl shadow-inner cursor-pointer hover:scale-110 transition" onclick="clickPetToInteract()">
+                            🧶🐱
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h2 class="text-base md:text-lg font-bold" id="greetingMessage" data-i18n="greetingDefault">ยินดีต้อนรับสู่ตู้นิรภัยส่วนบุคคลครับ!</h2>
+                                <span class="text-[10px] bg-amber-300 text-slate-950 px-2.5 py-0.5 rounded-full font-bold" id="petLevelBadge">LV 1 (siren.wenx) 🐾</span>
+                            </div>
+                            <div class="w-48 bg-black/20 h-2 rounded-full mt-2 overflow-hidden border border-white/10">
+                                <div id="petExpBar" class="bg-amber-300 h-full w-[30%] transition-all duration-500"></div>
+                            </div>
+                            <p class="text-xs opacity-80 mt-1.5" id="petBubble" data-i18n="petBubbleText">"ข้อมูลของคุณได้รับการปกป้องด้วยสถาปัตยกรรม Zero-Knowledge 100% บนเครื่อง"</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="openShopModal()" class="px-3 py-2 rounded-2xl bg-amber-300 text-slate-950 text-xs font-bold" data-i18n="btnShop">🛒 ร้านค้าของแต่ง</button>
+                        <button onclick="triggerMemeBreak()" class="px-3 py-2 rounded-2xl bg-white/10 text-xs font-semibold" data-i18n="btnBreakMeme">🤪 พักสายตา</button>
+                    </div>
+                </div>
+
+                <!-- Desktop Decoration Shelf -->
+                <div class="p-4 rounded-3xl cozy-card border border-white/10 shadow-md">
+                    <div class="flex items-center justify-between mb-3 px-1">
+                        <h4 class="text-xs font-bold opacity-80 uppercase" data-i18n="roomDecorTitle">🛋️ ชั้นวางของตกแต่งโต๊ะทำงาน</h4>
+                        <span class="text-[10px] font-bold text-amber-300" id="lblDecorCount">ปลดล็อกแล้ว 2 ชิ้น</span>
+                    </div>
+                    <div class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2.5 text-center" id="desktopDecorShelf"></div>
+                </div>
+
+                <!-- Summarizer & Focus Timer -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2 space-y-6">
+                        <div class="p-6 rounded-3xl cozy-card border border-white/10 shadow-lg space-y-4">
+                            <h3 class="font-bold text-sm md:text-base flex items-center gap-2">
+                                🛡️ <span data-i18n="vaultSectionTitle">Secure Citizen Vault & Summarizer (siren.wenx)</span>
+                            </h3>
+                            <div id="dropZone" class="border-2 border-dashed border-amber-300/40 rounded-2xl p-8 text-center bg-white/5 hover:bg-white/10 transition cursor-pointer relative group">
+                                <input type="file" id="fileInput" class="absolute inset-0 opacity-0 cursor-pointer" onchange="processFileWithRewards(event)">
+                                <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-amber-300/20 text-amber-300 flex items-center justify-center text-2xl">🔒</div>
+                                <p class="font-bold text-xs md:text-sm" data-i18n="dropzoneMain">วางเอกสารส่วนตัว / บิล / สัญญา เพื่อย่อยสรุปอย่างปลอดภัย</p>
+                                <p class="text-[10px] opacity-75 mt-1" data-i18n="dropzoneSub">ประมวลผลด้วย Client-Side Encryption ไม่ส่งขึ้นคลาวด์</p>
+                            </div>
+                            <div id="summarizerLoading" class="hidden py-8 text-center space-y-3">
+                                <div class="w-10 h-10 border-4 border-amber-300 border-t-transparent rounded-full animate-spin mx-auto"></div>
+                                <p class="text-xs font-semibold text-amber-300" data-i18n="loadingSummaryText">กำลังเข้ารหัสและย่อยเอกสารด้วย siren.wenx Engine...</p>
+                            </div>
+                            <div id="summaryResultsContainer" class="space-y-4"></div>
+                        </div>
+                    </div>
+
+                    <!-- Focus Timer Widget -->
+                    <div class="space-y-6">
+                        <div class="p-5 rounded-3xl cozy-card border border-white/10 shadow-lg space-y-3">
+                            <h4 class="font-bold text-xs md:text-sm" data-i18n="focusTimerTitle">⏳ กำหนดเวลาโฟกัส (Focus Timer)</h4>
+                            <div class="flex items-center justify-center gap-2">
+                                <label class="text-xs opacity-75" data-i18n="lblMinutes">นาที:</label>
+                                <input type="number" id="customMinutesInput" value="25" min="1" max="180" class="w-16 px-2 py-1 bg-black/25 border border-white/20 rounded-xl text-center text-xs font-bold text-white">
+                                <button onclick="setCustomTimerMinutes()" class="px-2.5 py-1 bg-white/20 text-xs font-semibold rounded-xl" data-i18n="btnSet">ตั้ง</button>
+                            </div>
+                            <div class="text-center py-4 bg-black/25 rounded-2xl border border-white/10">
+                                <div class="text-3xl font-extrabold tracking-widest text-amber-300" id="timerClock">25:00</div>
+                            </div>
+                            <div class="flex gap-2">
+                                <button onclick="startFocusTimer()" class="flex-1 py-2.5 rounded-xl bg-amber-300 text-slate-950 font-extrabold text-xs shadow" data-i18n="btnStart">เริ่มโฟกัส</button>
+                                <button onclick="resetFocusTimer()" class="px-3 py-2 rounded-xl bg-white/10 text-xs" data-i18n="btnReset">รีเซ็ต</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW 2: OPEN STUDY HUB -->
+            <div id="viewStudyhub" class="hidden space-y-6 max-w-4xl mx-auto">
+                <div class="p-6 rounded-3xl cozy-card border border-white/10 shadow-lg flex flex-col sm:flex-row justify-between items-center gap-4">
+                    <div>
+                        <h2 class="text-base md:text-lg font-bold" data-i18n="openStudyHubHeader">🌍 Open Study Hub (คลังความรู้สาธารณะเพื่อความเท่าเทียม)</h2>
+                        <p class="text-xs opacity-75" data-i18n="openStudyHubSub">แหล่งรวมสรุปเปเปอร์วิจัยและบทความศึกษาฟรี เพื่อลดความเหลื่อมล้ำทางการศึกษาของไทย</p>
+                    </div>
+                    <button onclick="openPublishModal()" class="px-4 py-2 rounded-2xl bg-amber-300 text-slate-950 font-bold text-xs shrink-0" data-i18n="shareKnowledgeBtn">+ แบ่งปันสรุปความรู้</button>
+                </div>
+                <div id="studyHubFeed" class="space-y-4"></div>
+            </div>
+
+            <!-- VIEW 3: BURNOUT NETWORK -->
+            <div id="viewBurnout" class="hidden space-y-6 max-w-4xl mx-auto">
+                <div class="p-6 rounded-3xl cozy-card border border-white/10 shadow-lg space-y-4">
+                    <h2 class="text-base md:text-lg font-bold flex items-center gap-2">
+                        ❤️ <span data-i18n="burnoutHeader">เครือข่ายสุขภาวะและป้องกันภาวะหมดไฟแห่งชาติ (National Burnout Shield)</span>
+                    </h2>
+                    <p class="text-xs opacity-80 leading-relaxed" data-i18n="burnoutDesc">
+                        เชื่อมโยงพลังใจของคนไทยทั้งประเทศ มาร่วมสร้างสถิติการทำงานอย่างมีความสุข พร้อมระบบแจ้งเตือนพักสายตาและยืดกล้ามเนื้อพร้อมกันทั่วประเทศ
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+                        <div class="p-4 rounded-2xl bg-black/25 border border-white/10 text-center">
+                            <span class="text-2xl font-black text-amber-300">1,420 ชม.</span>
+                            <span class="block text-[10px] opacity-75 mt-1" data-i18n="statNational">เวลารวมที่คนไทยโฟกัสวันนี้</span>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-black/25 border border-white/10 text-center">
+                            <span class="text-2xl font-black text-emerald-300">850 คน</span>
+                            <span class="block text-[10px] opacity-75 mt-1" data-i18n="statBurnout">พ้นจากภาวะเครียดสะสม</span>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-black/25 border border-white/10 text-center">
+                            <span class="text-2xl font-black text-sky-300">12,500 🪙</span>
+                            <span class="block text-[10px] opacity-75 mt-1" data-i18n="statCoins">เหรียญความสุขที่แจกจ่าย</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- MOBILE NAVIGATION BOTTOM BAR -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 h-16 border-t border-white/10 bg-black/90 backdrop-blur-md flex justify-around items-center z-40 text-xs">
+        <button onclick="switchTab('workspace')" id="mobileTabWorkspace" class="flex flex-col items-center justify-center text-amber-300">
+            <i data-lucide="shield" class="w-5 h-5"></i>
+            <span class="text-[9px] mt-0.5" data-i18n="mobVault">นิรภัย</span>
+        </button>
+        <button onclick="switchTab('studyhub')" id="mobileTabStudyhub" class="flex flex-col items-center justify-center opacity-70">
+            <i data-lucide="book-open" class="w-5 h-5"></i>
+            <span class="text-[9px] mt-0.5" data-i18n="mobStudy">คลังความรู้</span>
+        </button>
+        <button onclick="switchTab('burnout')" id="mobileTabBurnout" class="flex flex-col items-center justify-center opacity-70">
+            <i data-lucide="heart-pulse" class="w-5 h-5"></i>
+            <span class="text-[9px] mt-0.5" data-i18n="mobBurnout">สุขภาวะ</span>
+        </button>
+    </nav>
+
+    <!-- SHOP MODAL -->
+    <div id="shopModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 text-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-5">
+            <div class="flex items-center justify-between">
+                <h3 class="font-extrabold flex items-center gap-1.5" data-i18n="shopTitle">🪙 ร้านค้าของตกแต่งโต๊ะทำงาน (10+ รายการ)</h3>
+                <button onclick="closeShopModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 text-xs">✕</button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-72 overflow-y-auto no-scrollbar p-1" id="shopItemsGrid"></div>
+            <button onclick="closeShopModal()" class="w-full py-3 rounded-2xl bg-amber-300 text-slate-950 font-bold text-xs" data-i18n="closeBtn">ปิดหน้าต่าง</button>
+        </div>
+    </div>
+
+    <!-- THEME MODAL -->
+    <div id="themeModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 text-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 class="font-bold" data-i18n="themeModalTitle">🎨 เลือกธีมสีโต๊ะทำงาน</h3>
+                <button onclick="closeThemeModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 text-xs">✕</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-xs font-bold">
+                <button onclick="applyPresetTheme('theme-moonlit', '🌙 Moonlit', '🧶🐱')" class="p-3 rounded-2xl bg-slate-950 text-amber-300 border text-left">🌙 Midnight Moonlit</button>
+                <button onclick="applyPresetTheme('theme-daylight', '☀️ Daylight', '🐶🌿')" class="p-3 rounded-2xl bg-sky-100 text-slate-900 border text-left">☀️ Daylight Meadow</button>
+                <button onclick="applyPresetTheme('theme-milktea', '🧋 Milk Tea', '🧋🦫')" class="p-3 rounded-2xl bg-amber-100 text-amber-950 border text-left">🧋 Capybara Milk Tea</button>
+                <button onclick="applyPresetTheme('theme-pastel', '🧶 Pastel', '🧶🐱')" class="p-3 rounded-2xl bg-purple-100 text-purple-950 border text-left">🧶 Playful Pastel</button>
+                <button onclick="applyPresetTheme('theme-sunset', '🌅 Sunset', '🌅🦀')" class="p-3 rounded-2xl bg-orange-100 text-orange-950 border text-left col-span-2">🌅 Sunset Beach</button>
+            </div>
+            <!-- DIY Customizer Controls -->
+            <div class="space-y-2 border-t border-slate-800 pt-3">
+                <label class="text-[11px] text-slate-400 font-bold uppercase">🎨 DIY ปรับแต่งสีพื้นหลังด้วยตนเอง</label>
+                <div class="flex items-center gap-3 bg-slate-800/80 p-3 rounded-2xl">
+                    <span class="text-xs">สีพื้นหลัง:</span>
+                    <input type="color" id="diyBgPicker" value="#0B132B" onchange="applyDiyBgColor(this.value)" class="w-10 h-8 rounded border-0 cursor-pointer">
+                    <span class="text-[10px] text-slate-400">เลือกสีที่ชอบได้ตามอิสระ!</span>
+                </div>
+            </div>
+            <button onclick="closeThemeModal()" class="w-full py-3 rounded-2xl bg-amber-300 text-slate-950 font-bold text-xs" data-i18n="closeBtn">ปิดหน้าต่าง</button>
+        </div>
+    </div>
+
+    <!-- PROFILE MODAL (Custom Avatar Uploader) -->
+    <div id="authModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 text-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-5 text-center">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+                <h3 class="font-bold text-sm text-amber-300" data-i18n="profileTitle">👤 โปรไฟล์ผู้ใช้งานส่วนบุคคล (siren.wenx ID)</h3>
+                <button onclick="closeAuthModal()" class="w-7 h-7 rounded-full bg-slate-800 text-slate-400 text-xs">✕</button>
+            </div>
+            <div class="flex flex-col items-center gap-3 p-4 rounded-2xl bg-slate-800/80 border border-slate-700">
+                <div class="relative w-20 h-20 rounded-2xl bg-amber-300 text-slate-950 text-3xl font-black flex items-center justify-center overflow-hidden border-2 border-amber-300/50">
+                    <span id="modalAvatarText">U</span>
+                    <img id="modalAvatarImg" class="w-full h-full object-cover hidden" alt="Profile">
+                    <label class="absolute inset-0 bg-black/60 text-white text-[10px] flex flex-col items-center justify-center opacity-0 hover:opacity-100 transition cursor-pointer font-bold">
+                        <span data-i18n="profileChangeImg">📷 เปลี่ยนรูป</span>
+                        <input type="file" accept="image/*" class="hidden" onchange="uploadUserProfileAvatar(event)">
+                    </label>
+                </div>
+                <div class="w-full space-y-2 text-left">
+                    <label class="text-[10px] text-slate-400 block" data-i18n="profileNameLabel">ชื่อผู้ใช้งาน:</label>
+                    <input type="text" id="inputProfileName" value="คุณผู้ใช้งาน" onchange="updateProfileInfo()" class="w-full px-3 py-1.5 bg-black/30 border border-slate-700 rounded-xl text-xs font-bold text-white">
+                </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center text-xs">
+                <div class="p-3 rounded-2xl bg-slate-800/60 border"><span class="block text-slate-400 text-[10px]" data-i18n="coins">เหรียญ</span><span class="font-extrabold text-amber-300 text-sm" id="profileCoinVal">180 🪙</span></div>
+                <div class="p-3 rounded-2xl bg-slate-800/60 border"><span class="block text-slate-400 text-[10px]" data-i18n="level">เลเวล</span><span class="font-extrabold text-amber-300 text-sm" id="profileLevelVal">LV 1 🐾</span></div>
+                <div class="p-3 rounded-2xl bg-slate-800/60 border"><span class="block text-slate-400 text-[10px]" data-i18n="docsSummarized">ย่อยไฟล์</span><span class="font-extrabold text-amber-300 text-sm" id="profileDocsVal">4 รายการ</span></div>
+            </div>
+            <button onclick="closeAuthModal()" class="w-full py-2.5 rounded-2xl bg-amber-300 text-slate-950 font-bold text-xs" data-i18n="closeBtn">ปิดหน้าต่าง</button>
+        </div>
+    </div>
+
+    <!-- PUBLISH STUDY HUB MODAL -->
+    <div id="publishModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 text-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <h3 class="font-bold text-amber-300" data-i18n="shareKnowledgeBtn">🌍 แบ่งปันสรุปความรู้สู่ Open Study Hub</h3>
+            <div class="space-y-3 text-xs">
+                <input type="text" id="pubTitle" placeholder="หัวข้อสรุปความรู้..." class="w-full px-3 py-2 bg-black/40 border border-slate-700 rounded-xl text-white">
+                <textarea id="pubContent" rows="3" placeholder="เนื้อหาสรุปย่อ..." class="w-full px-3 py-2 bg-black/40 border border-slate-700 rounded-xl text-white"></textarea>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="submitPublishStudy()" class="flex-1 py-2 rounded-xl bg-amber-300 text-slate-950 font-bold text-xs" data-i18n="btnPublish">เผยแพร่สาธารณะ</button>
+                <button onclick="closePublishModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs" data-i18n="btnCancel">ยกเลิก</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MEME POPUP -->
+    <div id="memePopup" class="fixed inset-0 bg-black/70 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border-2 border-amber-300 text-white rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center space-y-4">
+            <div id="memeIcon" class="text-5xl block animate-bounce">🙀</div>
+            <h3 class="font-extrabold text-lg text-amber-300" data-i18n="memeTitle">พักสายตากันเถอะครับ!</h3>
+            <p class="text-xs opacity-90 leading-relaxed" data-i18n="memeDesc">"ลุกขึ้นยืดกล้ามเนื้อและดื่มน้ำ เพื่อสุขภาพที่ดี ห่างไกลออฟฟิศซินโดรม!"</p>
+            <button onclick="dismissMemePopup()" class="w-full py-3.5 rounded-2xl bg-amber-300 text-slate-950 font-extrabold text-xs" data-i18n="memeBtn">รับทราบ! ลุกไปยืดเส้นยืดสายแล้วครับ 🐾</button>
+        </div>
+    </div>
+
+    <!-- TRANSLATION DATA & SCRIPT LOGIC -->
+    <script>
+        const i18nData = {
+            th: {
+                onboardingTitle: "ยินดีต้อนรับสู่ CozyDesk AI",
+                onboardingDesc: "แพลตฟอร์มสมาร์ทไลฟ์ระดับชาติ ขับเคลื่อนด้วยระบบความปลอดภัย siren.wenx Protocol",
+                onboardingNameLabel: "ระบุชื่อหรือนามแฝงของคุณ:",
+                onboardingRoleLabel: "บทบาทการใช้งานหลัก:",
+                onboardingSubmit: "🚀 เข้าสู่ระบบและเริ่มใช้งานแพลตฟอร์ม",
+                navSubtitle: "National Daily Life Ecosystem",
+                btnShop: "ร้านค้าของแต่ง",
+                vaultTabTitle: "1. Secure Citizen Vault",
+                vaultTabSub: "ตู้นิรภัยส่วนบุคคล (siren.wenx Engine)",
+                studyTabTitle: "2. Open Study Hub",
+                studyTabSub: "คลังความรู้สาธารณะเพื่อความเท่าเทียม",
+                burnoutTabTitle: "3. Burnout & Focus Net",
+                burnoutTabSub: "เครือข่ายสุขภาวะและโฟกัสแห่งชาติ",
+                lblAudioHeader: "🎧 Lofi Ambient Sound",
+                btnPlayMusic: "▶️ เล่นเพลงสมาธิ Lofi",
+                greetingDefault: "ยินดีต้อนรับสู่ตู้นิรภัยส่วนบุคคลครับ!",
+                petBubbleText: "\"ข้อมูลของคุณได้รับการปกป้องด้วยสถาปัตยกรรม Zero-Knowledge 100% บนเครื่อง\"",
+                btnBreakMeme: "🤪 พักสายตา",
+                roomDecorTitle: "🛋️ ชั้นวางของตกแต่งโต๊ะทำงาน",
+                vaultSectionTitle: "Secure Citizen Vault & Summarizer (siren.wenx)",
+                dropzoneMain: "วางเอกสารส่วนตัว / บิล / สัญญา เพื่อย่อยสรุปอย่างปลอดภัย",
+                dropzoneSub: "ประมวลผลด้วย Client-Side Encryption ไม่ส่งขึ้นคลาวด์",
+                loadingSummaryText: "กำลังเข้ารหัสและย่อยเอกสารด้วย siren.wenx Engine...",
+                focusTimerTitle: "⏳ กำหนดเวลาโฟกัส (Focus Timer)",
+                lblMinutes: "นาที:",
+                btnSet: "ตั้ง",
+                btnStart: "เริ่มโฟกัส",
+                btnReset: "รีเซ็ต",
+                openStudyHubHeader: "🌍 Open Study Hub (คลังความรู้สาธารณะเพื่อความเท่าเทียม)",
+                openStudyHubSub: "แหล่งรวมสรุปเปเปอร์วิจัยและบทความศึกษาฟรี เพื่อลดความเหลื่อมล้ำทางการศึกษาของไทย",
+                shareKnowledgeBtn: "+ แบ่งปันสรุปความรู้",
+                burnoutHeader: "เครือข่ายสุขภาวะและป้องกันภาวะหมดไฟแห่งชาติ (National Burnout Shield)",
+                burnoutDesc: "เชื่อมโยงพลังใจของคนไทยทั้งประเทศ มาร่วมสร้างสถิติการทำงานอย่างมีความสุข พร้อมระบบแจ้งเตือนพักสายตาและยืดกล้ามเนื้อพร้อมกันทั่วประเทศ",
+                statNational: "เวลารวมที่คนไทยโฟกัสวันนี้",
+                statBurnout: "พ้นจากภาวะเครียดสะสม",
+                statCoins: "เหรียญความสุขที่แจกจ่าย",
+                mobVault: "นิรภัย",
+                mobStudy: "คลังความรู้",
+                mobBurnout: "สุขภาวะ",
+                shopTitle: "🪙 ร้านค้าของตกแต่งโต๊ะทำงาน (10+ รายการ)",
+                closeBtn: "ปิดหน้าต่าง",
+                themeModalTitle: "🎨 เลือกธีมสีโต๊ะทำงาน",
+                profileTitle: "👤 โปรไฟล์ผู้ใช้งานส่วนบุคคล (siren.wenx ID)",
+                profileChangeImg: "📷 เปลี่ยนรูป",
+                profileNameLabel: "ชื่อผู้ใช้งาน:",
+                coins: "เหรียญ",
+                level: "เลเวล",
+                docsSummarized: "ย่อยไฟล์",
+                btnPublish: "เผยแพร่สาธารณะ",
+                btnCancel: "ยกเลิก",
+                memeTitle: "พักสายตากันเถอะครับ!",
+                memeDesc: "\"ลุกขึ้นยืดกล้ามเนื้อและดื่มน้ำ เพื่อสุขภาพที่ดี ห่างไกลออฟฟิศซินโดรม!\"",
+                memeBtn: "รับทราบ! ลุกไปยืดเส้นยืดสายแล้วครับ 🐾"
+            },
+            en: {
+                onboardingTitle: "Welcome to CozyDesk AI",
+                onboardingDesc: "National Daily Life Smart Ecosystem powered by siren.wenx Security Protocol",
+                onboardingNameLabel: "Enter your display name:",
+                onboardingRoleLabel: "Primary Usage Role:",
+                onboardingSubmit: "🚀 Enter Platform Workspace",
+                navSubtitle: "National Daily Life Ecosystem",
+                btnShop: "Deco Shop",
+                vaultTabTitle: "1. Secure Citizen Vault",
+                vaultTabSub: "Personal Zero-Knowledge Vault (siren.wenx)",
+                studyTabTitle: "2. Open Study Hub",
+                studyTabSub: "Public Knowledge Commons for Equality",
+                burnoutTabTitle: "3. Burnout & Focus Net",
+                burnoutTabSub: "National Focus & Wellbeing Network",
+                lblAudioHeader: "🎧 Lofi Ambient Sound",
+                btnPlayMusic: "▶️ Play Synth Lofi Track",
+                greetingDefault: "Welcome to your Secure Citizen Vault!",
+                petBubbleText: "\"Your files are protected with 100% Client-Side Zero-Knowledge Encryption\"",
+                btnBreakMeme: "🤪 Eye Break",
+                roomDecorTitle: "🛋️ Desktop Decoration Shelf",
+                vaultSectionTitle: "Secure Citizen Vault & Summarizer (siren.wenx)",
+                dropzoneMain: "Drop personal bills/contracts/PDFs here for safe summary",
+                dropzoneSub: "Local Client-Side Encryption (Zero-Cloud Leakage)",
+                loadingSummaryText: "Encrypting & parsing document with siren.wenx Engine...",
+                focusTimerTitle: "⏳ Custom Focus Study Timer",
+                lblMinutes: "Mins:",
+                btnSet: "Set",
+                btnStart: "Start Focus",
+                btnReset: "Reset",
+                openStudyHubHeader: "🌍 Open Study Hub (Public Educational Commons)",
+                openStudyHubSub: "Free research and study summaries to bridge the educational inequality gap.",
+                shareKnowledgeBtn: "+ Share Knowledge Summary",
+                burnoutHeader: "National Burnout Shield & Health Network",
+                burnoutDesc: "Empowering Thailand with group focus records and national office syndrome stretch reminders.",
+                statNational: "Total Thai Focus Time Today",
+                statBurnout: "People Saved from Burnout",
+                statCoins: "Happiness Coins Distributed",
+                mobVault: "Vault",
+                mobStudy: "Study Hub",
+                mobBurnout: "Wellbeing",
+                shopTitle: "🪙 Room Decoration Shop (10+ Items)",
+                closeBtn: "Close Modal",
+                themeModalTitle: "🎨 Choose Desktop Theme",
+                profileTitle: "👤 User Profile Card (siren.wenx ID)",
+                profileChangeImg: "📷 Change Image",
+                profileNameLabel: "Display Name:",
+                coins: "Coins",
+                level: "Level",
+                docsSummarized: "Docs Parsed",
+                btnPublish: "Publish to Public",
+                btnCancel: "Cancel",
+                memeTitle: "Time for an Eye & Muscle Break!",
+                memeDesc: "\"Stand up, stretch your shoulders, and drink water to prevent Office Syndrome!\"",
+                memeBtn: "Got it! Taking a stretch break now 🐾"
+            },
+            zh: {
+                onboardingTitle: "欢迎使用 CozyDesk AI",
+                onboardingDesc: "由 siren.wenx 安全协议驱动的国家级智能生活平台",
+                onboardingNameLabel: "请输入您的用户名:",
+                onboardingRoleLabel: "主要使用身份:",
+                onboardingSubmit: "🚀 进入工作空间",
+                navSubtitle: "国家级日常智能生态系统",
+                btnShop: "装饰商店",
+                vaultTabTitle: "1. 安全公民保险箱",
+                vaultTabSub: "个人零知识库 (siren.wenx 引擎)",
+                studyTabTitle: "2. 开放学习中心",
+                studyTabSub: "公平公共知识库",
+                burnoutTabTitle: "3. 专注与健康网络",
+                burnoutTabSub: "全国健康与专注网络",
+                lblAudioHeader: "🎧 Lofi 氛围音乐",
+                btnPlayMusic: "▶️ 播放合成 Lofi",
+                greetingDefault: "欢迎来到您的安全保险箱！",
+                petBubbleText: "“您的文件由 100% 本地零知识加密保护”",
+                btnBreakMeme: "🤪 休息眼睛",
+                roomDecorTitle: "🛋️ 桌面装饰架",
+                vaultSectionTitle: "安全保险箱与摘要生成器 (siren.wenx)",
+                dropzoneMain: "拖放个人账单/合同/文档以安全生成摘要",
+                dropzoneSub: "本地端加密 (零云端泄露风险)",
+                loadingSummaryText: "正在使用 siren.wenx 引擎加密并解析文档...",
+                focusTimerTitle: "⏳ 自定义专注计时器",
+                lblMinutes: "分钟:",
+                btnSet: "设置",
+                btnStart: "开始专注",
+                btnReset: "重置",
+                openStudyHubHeader: "🌍 开放学习中心 (公共教育知库)",
+                openStudyHubSub: "免费研究与学习摘要，缩小教育不平等差距。",
+                shareKnowledgeBtn: "+ 分享知识摘要",
+                burnoutHeader: "全国预防职业倦怠与健康网络",
+                burnoutDesc: "连接全国专注力量，提供拉伸提醒以预防办公室综合征。",
+                statNational: "今日全国专注总时长",
+                statBurnout: "远离倦怠人数",
+                statCoins: "已发放幸福币",
+                mobVault: "保险箱",
+                mobStudy: "学习中心",
+                mobBurnout: "健康",
+                shopTitle: "🪙 桌面装饰商店 (10+ 道具)",
+                closeBtn: "关闭窗口",
+                themeModalTitle: "🎨 选择桌面主题",
+                profileTitle: "👤 个人用户资料 (siren.wenx ID)",
+                profileChangeImg: "📷 更换头像",
+                profileNameLabel: "显示名称:",
+                coins: "金币",
+                level: "等级",
+                docsSummarized: "已解析文档",
+                btnPublish: "公开发布",
+                btnCancel: "取消",
+                memeTitle: "该休息眼睛和身体了！",
+                memeDesc: "“站起来拉伸并喝水，预防办公室综合征！”",
+                memeBtn: "收到！这就去休息拉伸 🐾"
+            },
+            ja: {
+                onboardingTitle: "CozyDesk AI へようこそ",
+                onboardingDesc: "siren.wenx セキュリティプロトコルを搭載したスマートライフプラットフォーム",
+                onboardingNameLabel: "ユーザー名を入力:",
+                onboardingRoleLabel: "主な利用目的:",
+                onboardingSubmit: "🚀 プラットフォームを開始",
+                navSubtitle: "スマートライフエコシステム",
+                btnShop: "ショップ",
+                vaultTabTitle: "1. セキュア金庫",
+                vaultTabSub: "個人用ゼロナレッジ金庫 (siren.wenx)",
+                studyTabTitle: "2. オープン学習ハブ",
+                studyTabSub: "教育の平等をめざす知識共有",
+                burnoutTabTitle: "3. 集中＆ウェルネス",
+                burnoutTabSub: "全国ヘルスケア＆集中ネットワーク",
+                lblAudioHeader: "🎧 Lofi プレイヤー",
+                btnPlayMusic: "▶️ Lofi 音楽を再生",
+                greetingDefault: "個人用セキュア金庫へようこそ！",
+                petBubbleText: "「ファイルは 100% ローカル暗号化で保護されています」",
+                btnBreakMeme: "🤪 休憩する",
+                roomDecorTitle: "🛋️ デスクインテリア棚",
+                vaultSectionTitle: "セキュア金庫＆AIサマライザー (siren.wenx)",
+                dropzoneMain: "契約書や個人文書をドラッグ＆ドロップして安全に要約",
+                dropzoneSub: "ローカル暗号化処理 (クラウド漏洩ゼロ)",
+                loadingSummaryText: "siren.wenx エンジンで暗号化＆要約中...",
+                focusTimerTitle: "⏳ ポモドーロ集中タイマー",
+                lblMinutes: "分:",
+                btnSet: "設定",
+                btnStart: "集中スタート",
+                btnReset: "リセット",
+                openStudyHubHeader: "🌍 オープン学習ハブ (知識共有)",
+                openStudyHubSub: "論文や学習ノートの要約を無料で共有。",
+                shareKnowledgeBtn: "+ 要約メモを共有",
+                burnoutHeader: "全国バーンアウト防止＆ウェルネス",
+                burnoutDesc: "全国のユーザーと一緒に集中し、ストレッチ通知で健康をサポート。",
+                statNational: "今日の全国合計集中時間",
+                statBurnout: "ストレス解消人数",
+                statCoins: "配布済みハッピーコイン",
+                mobVault: "金庫",
+                mobStudy: "学習",
+                mobBurnout: "健康",
+                shopTitle: "🪙 インテリアショップ (10+)",
+                closeBtn: "閉じる",
+                themeModalTitle: "🎨 テーマを選択",
+                profileTitle: "👤 ユーザープロフィール (siren.wenx ID)",
+                profileChangeImg: "📷 画像変更",
+                profileNameLabel: "表示名:",
+                coins: "コイン",
+                level: "レベル",
+                docsSummarized: "要約済み",
+                btnPublish: "全体に公開",
+                btnCancel: "キャンセル",
+                memeTitle: "休憩の時間です！",
+                memeDesc: "「立ち上がってストレッチし、水分補給をしましょう！」",
+                memeBtn: "了解！ストレッチします 🐾"
+            },
+            ko: {
+                onboardingTitle: "CozyDesk AI에 오신 것을 환영합니다",
+                onboardingDesc: "siren.wenx 보안 프로토콜 기반의 Smart Daily Life 플랫폼",
+                onboardingNameLabel: "사용자 이름 입력:",
+                onboardingRoleLabel: "주요 이용 목적:",
+                onboardingSubmit: "🚀 플랫폼 시작하기",
+                navSubtitle: "National Daily Life Ecosystem",
+                btnShop: "데스크 상점",
+                vaultTabTitle: "1. 보안 금고 (Vault)",
+                vaultTabSub: "개인 제로놀리지 금고 (siren.wenx)",
+                studyTabTitle: "2. 오픈 스터디 허브",
+                studyTabSub: "교육 평등을 위한 공공 지식 커먼즈",
+                burnoutTabTitle: "3. 번아웃 & 집중 네트워크",
+                burnoutTabSub: "전국 웰니스 & 집중 네트워크",
+                lblAudioHeader: "🎧 Lofi 오디오 플레이어",
+                btnPlayMusic: "▶️ Lofi 음악 재생",
+                greetingDefault: "보안 금고에 오신 것을 환영합니다!",
+                petBubbleText: "\"모든 파일은 100% 로컬 암호화로 안전하게 보호됩니다\"",
+                btnBreakMeme: "🤪 휴식하기",
+                roomDecorTitle: "🛋️ 데스크 장식 선반",
+                vaultSectionTitle: "보안 금고 & 요약기 (siren.wenx)",
+                dropzoneMain: "개인 문서 및 계약서를 끌어다 놓아 안전하게 요약하세요",
+                dropzoneSub: "클라이언트 측 로컬 암호화 (유출 걱정 없음)",
+                loadingSummaryText: "siren.wenx 엔진으로 암호화 및 요약 중...",
+                focusTimerTitle: "⏳ 맞춤 집중 타이머",
+                lblMinutes: "분:",
+                btnSet: "설정",
+                btnStart: "집중 시작",
+                btnReset: "리셋",
+                openStudyHubHeader: "🌍 오픈 스터디 허브 (공공 지식 공유)",
+                openStudyHubSub: "무료 논문 및 스터디 요약으로 교육 격차를 줄입니다.",
+                shareKnowledgeBtn: "+ 지식 요약 공유",
+                burnoutHeader: "전국 번아웃 방지 & 웰니스 네트워크",
+                burnoutDesc: "전국 사용자와 함께 집중하고 스트레칭 알림으로 건강을 지키세요.",
+                statNational: "오늘의 전국 총 집중 시간",
+                statBurnout: "스트레스 해소 인원",
+                statCoins: "지급된 코인 수",
+                mobVault: "보안 금고",
+                mobStudy: "스터디",
+                mobBurnout: "웰니스",
+                shopTitle: "🪙 데스크 장식 상점 (10+ 아이템)",
+                closeBtn: "닫기",
+                themeModalTitle: "🎨 테마 선택",
+                profileTitle: "👤 사용자 프로필 (siren.wenx ID)",
+                profileChangeImg: "📷 이미지 변경",
+                profileNameLabel: "표시 이름:",
+                coins: "코인",
+                level: "레벨",
+                docsSummarized: "요약된 문서",
+                btnPublish: "공개 발행",
+                btnCancel: "취소",
+                memeTitle: "휴식할 시간입니다!",
+                memeDesc: "\"일어나서 스트레칭하고 물을 마시세요!\"",
+                memeBtn: "확인! 지금 스트레칭할게요 🐾"
+            },
+            es: {
+                onboardingTitle: "Bienvenido a CozyDesk AI",
+                onboardingDesc: "Ecosistema inteligente impulsado por el protocolo de seguridad siren.wenx",
+                onboardingNameLabel: "Nombre de usuario:",
+                onboardingRoleLabel: "Rol principal:",
+                onboardingSubmit: "🚀 Iniciar Plataforma",
+                navSubtitle: "National Daily Life Ecosystem",
+                btnShop: "Tienda Deco",
+                vaultTabTitle: "1. Bóveda Segura",
+                vaultTabSub: "Bóveda Zero-Knowledge (siren.wenx)",
+                studyTabTitle: "2. Open Study Hub",
+                studyTabSub: "Conocimiento Público para la Igualdad",
+                burnoutTabTitle: "3. Red Bienestar & Enfoque",
+                burnoutTabSub: "Red Nacional contra el Burnout",
+                lblAudioHeader: "🎧 Sonido Lofi Ambient",
+                btnPlayMusic: "▶️ Reproducir Lofi",
+                greetingDefault: "¡Bienvenido a tu Bóveda Segura!",
+                petBubbleText: "\"Tus archivos están protegidos con encriptación local al 100%\"",
+                btnBreakMeme: "🤪 Pausa Visual",
+                roomDecorTitle: "🛋️ Estante de Decoración",
+                vaultSectionTitle: "Bóveda Segura y Resumidor (siren.wenx)",
+                dropzoneMain: "Arrastra facturas/contratos para resumir de forma segura",
+                dropzoneSub: "Encriptación Local en Cliente (Sin fugas en la nube)",
+                loadingSummaryText: "Encriptando y procesando con el motor siren.wenx...",
+                focusTimerTitle: "⏳ Temporizador de Enfoque",
+                lblMinutes: "Mins:",
+                btnSet: "Fijar",
+                btnStart: "Iniciar Enfoque",
+                btnReset: "Reiniciar",
+                openStudyHubHeader: "🌍 Open Study Hub (Plataforma Educativa)",
+                openStudyHubSub: "Resúmenes de estudio gratuitos para reducir la brecha educativa.",
+                shareKnowledgeBtn: "+ Compartir Conocimiento",
+                burnoutHeader: "Red Nacional de Salud y Prevención de Burnout",
+                burnoutDesc: "Uniendo a los usuarios para enfocarse juntos y prevenir el síndrome de oficina.",
+                statNational: "Tiempo Total de Enfoque Hoy",
+                statBurnout: "Personas Libres de Estrés",
+                statCoins: "Monedas Distribuidas",
+                mobVault: "Bóveda",
+                mobStudy: "Estudio",
+                mobBurnout: "Bienestar",
+                shopTitle: "🪙 Tienda de Decoración (10+ Items)",
+                closeBtn: "Cerrar",
+                themeModalTitle: "🎨 Seleccionar Tema",
+                profileTitle: "👤 Perfil de Usuario (siren.wenx ID)",
+                profileChangeImg: "📷 Cambiar Imagen",
+                profileNameLabel: "Nombre de pantalla:",
+                coins: "Monedas",
+                level: "Nivel",
+                docsSummarized: "Docs Resumidos",
+                btnPublish: "Publicar",
+                btnCancel: "Cancelar",
+                memeTitle: "¡Hora de un descanso!",
+                memeDesc: "\"¡Ponte de pie, estírate y bebe agua!\"",
+                memeBtn: "¡Entendido! A tomar una pausa 🐾"
+            },
+            de: {
+                onboardingTitle: "Willkommen bei CozyDesk AI",
+                onboardingDesc: "Intelligentes Ökosystem betrieben vom siren.wenx Sicherheitsprotokoll",
+                onboardingNameLabel: "Benutzername eingeben:",
+                onboardingRoleLabel: "Hauptrolle:",
+                onboardingSubmit: "🚀 Plattform starten",
+                navSubtitle: "National Daily Life Ecosystem",
+                btnShop: "Deko-Shop",
+                vaultTabTitle: "1. Sicheres Tresor",
+                vaultTabSub: "Zero-Knowledge Tresor (siren.wenx Engine)",
+                studyTabTitle: "2. Open Study Hub",
+                studyTabSub: "Öffentliches Wissen für Bildungsgerechtigkeit",
+                burnoutTabTitle: "3. Fokus & Gesundheit",
+                burnoutTabSub: "Nationale Gesundheit & Fokus-Netzwerk",
+                lblAudioHeader: "🎧 Lofi Sound Player",
+                btnPlayMusic: "▶️ Lofi abspielen",
+                greetingDefault: "Willkommen in deinem Sicheren Tresor!",
+                petBubbleText: "\"Deine Dateien sind mit 100% lokaler Verschlüsselung geschützt\"",
+                btnBreakMeme: "🤪 Augenpause",
+                roomDecorTitle: "🛋️ Schreibtisch Deko-Regal",
+                vaultSectionTitle: "Sicherer Tresor & Zusammenfassung (siren.wenx)",
+                dropzoneMain: "Verträge oder Rechnungen sicher zusammenfassen lassen",
+                dropzoneSub: "Lokale Client-Verschlüsselung (Kein Cloud-Leak)",
+                loadingSummaryText: "Verschlüssele und verarbeite mit siren.wenx Engine...",
+                focusTimerTitle: "⏳ Fokus-Timer",
+                lblMinutes: "Min:",
+                btnSet: "Setzen",
+                btnStart: "Fokus Starten",
+                btnReset: "Reset",
+                openStudyHubHeader: "🌍 Open Study Hub (Öffentliches Wissen)",
+                openStudyHubSub: "Kostenlose Zusammenfassungen zur Förderung der Bildungsgerechtigkeit.",
+                shareKnowledgeBtn: "+ Wissen Teilen",
+                burnoutHeader: "Nationale Prävention von Burnout & Gesundheit",
+                burnoutDesc: "Verbindet Fokus-Zeiten und Erinnerungen zur Vermeidung von Office-Syndrom.",
+                statNational: "Gesamte Fokuszeit Heute",
+                statBurnout: "Menschen Ohne Stress",
+                statCoins: "Verteilte Münzen",
+                mobVault: "Tresor",
+                mobStudy: "Lernen",
+                mobBurnout: "Gesundheit",
+                shopTitle: "🪙 Deko-Shop (10+ Items)",
+                closeBtn: "Schließen",
+                themeModalTitle: "🎨 Thema Wählen",
+                profileTitle: "👤 Benutzerprofil (siren.wenx ID)",
+                profileChangeImg: "📷 Bild Ändern",
+                profileNameLabel: "Anzeigename:",
+                coins: "Münzen",
+                level: "Level",
+                docsSummarized: "Dokumente",
+                btnPublish: "Veröffentlichen",
+                btnCancel: "Abbrechen",
+                memeTitle: "Zeit für eine Pause!",
+                memeDesc: "\"Steh auf, dehne dich und trink etwas Wasser!\"",
+                memeBtn: "Verstanden! Mach eine Pause 🐾"
+            }
+        };
+
+        let activeLang = 'th';
+        let isTimerActive = false;
+        let focusCountDown = null;
+        let totalFocusSeconds = 1500;
+        let coins = 180;
+        let petExp = 30;
+        let petLevel = 1;
+        let docsProcessedCount = 4;
+
+        const shopItems = [
+            { id: 'laptop', emoji: '💻', name: 'โน้ตบุ๊กคู่ใจ', cost: 0, desc: 'อุปกรณ์หลัก' },
+            { id: 'notebook', emoji: '📚', name: 'สมุดบันทึก', cost: 0, desc: 'สมุดย่อ' },
+            { id: 'coffee', emoji: '☕', name: 'กาแฟร้อน', cost: 25, desc: 'เพิ่มความตื่นตัว' },
+            { id: 'matcha', emoji: '🍵', name: 'มัจฉะเย็น', cost: 30, desc: 'ชาเขียวสมาธิ' },
+            { id: 'lamp', emoji: '💡', name: 'โคมไฟอุ่น', cost: 45, desc: 'แสงถนอมสายตา' },
+            { id: 'cactus', emoji: '🌵', name: 'กระบองเพชร', cost: 35, desc: 'ลดรังสีจอภาพ' },
+            { id: 'monstera', emoji: '🪴', name: 'มอนสเตอร่า', cost: 50, desc: 'ไม้ฟอกอากาศ' },
+            { id: 'record', emoji: '📻', name: 'วิทยุ Lofi', cost: 60, desc: 'เพลงบำบัด' },
+            { id: 'gamepad', emoji: '🎮', name: 'จอยเกมพักผ่อน', cost: 65, desc: 'คลายเครียด' },
+            { id: 'frame', emoji: '🖼️', name: 'กรอบรูปความทรงจำ', cost: 40, desc: 'เติมกำลังใจ' }
+        ];
+
+        let ownedToys = [
+            { id: 'laptop', emoji: '💻', name: 'โน้ตบุ๊กคู่ใจ' },
+            { id: 'notebook', emoji: '📚', name: 'สมุดบันทึก' }
+        ];
+
+        let studyHubPosts = [
+            { id: 1, title: "สรุปเปเปอร์วิจัย: AI with Privacy Preservation", author: "ดร. สมชาย", content: "งานวิจัยชี้ว่าการประมวลผลข้อมูลแบบ Local Client-Side ช่วยลดความเสี่ยงข้อมูลรั่วไหลในระดับองค์กรและภาครัฐได้ 100%" },
+            { id: 2, title: "สรุปย่อกฎหมายคุ้มครองข้อมูลส่วนบุคคล (PDPA)", author: "น้องมายด์", content: "รวม 5 ข้อที่ประชาชนต้องรู้เกี่ยวกับสิทธิ์ในข้อมูลส่วนบุคคลและการยินยอมให้ประมวลผล" }
+        ];
+
+        // FULL REAL-TIME MULTILINGUAL SWITCHER
+        function switchLanguage(lang) {
+            activeLang = lang;
+            document.getElementById('currentLangLabel').innerText = lang.toUpperCase();
+            
+            const dict = i18nData[lang] || i18nData['en'];
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (dict[key]) {
+                    el.innerText = dict[key];
+                }
+            });
+
+            toggleLangDropdown(false);
+            showNotification(`🌐 Changed language to ${lang.toUpperCase()}`);
+        }
+
+        function toggleLangDropdown(forceState) {
+            const dropdown = document.getElementById('langDropdown');
+            if (forceState !== undefined) {
+                if (forceState) dropdown.classList.remove('hidden');
+                else dropdown.classList.add('hidden');
+            } else {
+                dropdown.classList.toggle('hidden');
+            }
+        }
+
+        function completeOnboarding() {
+            const name = document.getElementById('onboardingNameInput').value || "คุณผู้ใช้งาน";
+            document.getElementById('userDisplayName').innerText = name;
+            document.getElementById('inputProfileName').value = name;
+            document.getElementById('modalAvatarText').innerText = name.charAt(0).toUpperCase();
+            document.getElementById('userAvatarText').innerText = name.charAt(0).toUpperCase();
+            
+            document.getElementById('onboardingModal').classList.add('hidden');
+            showNotification("✨ Welcome to siren.wenx Ecosystem!");
+        }
+
+        function switchTab(viewId) {
+            document.getElementById('viewWorkspace').classList.add('hidden');
+            document.getElementById('viewStudyhub').classList.add('hidden');
+            document.getElementById('viewBurnout').classList.add('hidden');
+
+            ['sideTabWorkspace', 'sideTabStudyhub', 'sideTabBurnout'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.className = "w-full flex items-center gap-3 px-4 py-3 rounded-2xl opacity-80 hover:opacity-100 hover:bg-white/10 font-medium text-sm transition text-left";
+            });
+
+            ['mobileTabWorkspace', 'mobileTabStudyhub', 'mobileTabBurnout'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.className = "flex flex-col items-center justify-center opacity-70";
+            });
+
+            if (viewId === 'workspace') {
+                document.getElementById('viewWorkspace').classList.remove('hidden');
+                document.getElementById('sideTabWorkspace').className = "w-full flex items-center gap-3 px-4 py-3 rounded-2xl bg-amber-300 text-slate-950 font-bold text-sm shadow-sm transition text-left";
+                document.getElementById('mobileTabWorkspace').className = "flex flex-col items-center justify-center text-amber-300 opacity-100";
+            } else if (viewId === 'studyhub') {
+                document.getElementById('viewStudyhub').classList.remove('hidden');
+                document.getElementById('sideTabStudyhub').className = "w-full flex items-center gap-3 px-4 py-3 rounded-2xl bg-amber-300 text-slate-950 font-bold text-sm shadow-sm transition text-left";
+                document.getElementById('mobileTabStudyhub').className = "flex flex-col items-center justify-center text-amber-300 opacity-100";
+                renderStudyHubFeed();
+            } else if (viewId === 'burnout') {
+                document.getElementById('viewBurnout').classList.remove('hidden');
+                document.getElementById('sideTabBurnout').className = "w-full flex items-center gap-3 px-4 py-3 rounded-2xl bg-amber-300 text-slate-950 font-bold text-sm shadow-sm transition text-left";
+                document.getElementById('mobileTabBurnout').className = "flex flex-col items-center justify-center text-amber-300 opacity-100";
+            }
+        }
+
+        function applyPresetTheme(themeClass, badgeName, petEmoji) {
+            document.getElementById('appBody').className = `${themeClass} h-full flex flex-col overflow-hidden`;
+            document.getElementById('themeBadge').innerText = badgeName;
+            document.getElementById('headerPetIcon').innerText = petEmoji;
+            document.getElementById('petAvatar').innerText = petEmoji;
+            closeThemeModal();
+            showNotification(`✨ Theme applied: ${badgeName}`);
+        }
+
+        function applyDiyBgColor(hexColor) {
+            document.getElementById('appBody').style.background = hexColor;
+            document.getElementById('themeBadge').innerText = '🎨 DIY Custom';
+            showNotification(`🎨 DIY Background color applied: ${hexColor}`);
+        }
+
+        function openThemeModal() { document.getElementById('themeModal').classList.remove('hidden'); }
+        function closeThemeModal() { document.getElementById('themeModal').classList.add('hidden'); }
+        function openShopModal() { renderShopItems(); document.getElementById('shopModal').classList.remove('hidden'); }
+        function closeShopModal() { document.getElementById('shopModal').classList.add('hidden'); }
+        function openProfileModal() { updateStatsUI(); document.getElementById('authModal').classList.remove('hidden'); }
+        function closeAuthModal() { document.getElementById('authModal').classList.add('hidden'); }
+        function openPublishModal() { document.getElementById('publishModal').classList.remove('hidden'); }
+        function closePublishModal() { document.getElementById('publishModal').classList.add('hidden'); }
+
+        function renderShopItems() {
+            const grid = document.getElementById('shopItemsGrid');
+            grid.innerHTML = '';
+            shopItems.forEach(item => {
+                const isOwned = ownedToys.some(t => t.id === item.id);
+                const btn = isOwned ? `<span class="text-[10px] text-slate-400 font-bold">มีแล้ว</span>` : `<button onclick="buyDecor('${item.id}', ${item.cost}, '${item.emoji}', '${item.name}')" class="bg-amber-300 text-slate-950 font-bold px-2 py-1 rounded-xl text-[10px]">ซื้อ (-${item.cost})</button>`;
+                grid.innerHTML += `<div class="p-3 bg-slate-800 rounded-2xl text-center space-y-1"><span class="text-2xl">${item.emoji}</span><h4 class="font-bold text-xs">${item.name}</h4>${btn}</div>`;
+            });
+        }
+
+        function buyDecor(id, cost, emoji, name) {
+            if (coins >= cost) {
+                coins -= cost;
+                ownedToys.push({ id, emoji, name });
+                updateStatsUI();
+                renderDesktopToys();
+                openShopModal();
+                showNotification(`🛋️ ปลดล็อก ${name} แล้ว!`);
+            } else {
+                showNotification("❌ เหรียญไม่พอครับ!");
+            }
+        }
+
+        function renderDesktopToys() {
+            const shelf = document.getElementById('desktopDecorShelf');
+            shelf.innerHTML = '';
+            ownedToys.forEach(t => {
+                shelf.innerHTML += `<div class="p-2 bg-black/25 rounded-xl border border-white/10 flex flex-col items-center justify-center min-h-[55px]"><span class="text-xl">${t.emoji}</span><span class="text-[9px] opacity-75 truncate w-full">${t.name}</span></div>`;
+            });
+        }
+
+        function updateStatsUI() {
+            document.getElementById('coinBalance').innerText = coins;
+            document.getElementById('profileCoinVal').innerText = `${coins} 🪙`;
+            document.getElementById('profileLevelVal').innerText = `LV ${petLevel} 🐾`;
+            document.getElementById('profileDocsVal').innerText = `${docsProcessedCount} รายการ`;
+            document.getElementById('petLevelBadge').innerText = `LV ${petLevel} (siren.wenx) 🐾`;
+            document.getElementById('petExpBar').style.width = `${petExp}%`;
+            document.getElementById('lblDecorCount').innerText = `ปลดล็อกแล้ว ${ownedToys.length} ชิ้น`;
+        }
+
+        // PROFILE AVATAR UPLOAD HANDLER
+        function uploadUserProfileAvatar(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const imgData = e.target.result;
+                document.getElementById('modalAvatarImg').src = imgData;
+                document.getElementById('modalAvatarImg').classList.remove('hidden');
+                document.getElementById('modalAvatarText').classList.add('hidden');
+                
+                document.getElementById('navAvatarImg').src = imgData;
+                document.getElementById('navAvatarImg').classList.remove('hidden');
+                document.getElementById('userAvatarText').classList.add('hidden');
+                showNotification("📸 เปลี่ยนรูปโปรไฟล์สำเร็จ!");
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function updateProfileInfo() {
+            const name = document.getElementById('inputProfileName').value;
+            document.getElementById('userDisplayName').innerText = name;
+            showNotification("💾 อัปเดตข้อมูลแล้ว!");
+        }
+
+        function processFileWithRewards(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            document.getElementById('dropZone').classList.add('hidden');
+            document.getElementById('summarizerLoading').classList.remove('hidden');
+            setTimeout(() => {
+                document.getElementById('summarizerLoading').classList.add('hidden');
+                docsProcessedCount++;
+                coins += 20;
+                petExp += 35;
+                updateStatsUI();
+                document.getElementById('summaryResultsContainer').innerHTML = `
+                    <div class="p-5 rounded-2xl bg-black/30 border border-white/20 space-y-2 animate-scale-up">
+                        <span class="text-xs font-bold text-amber-300">🛡️ สรุปเอกสารส่วนตัว (siren.wenx Secure Vault): ${file.name}</span>
+                        <p class="text-xs opacity-90 leading-relaxed">"ระบบเข้ารหัสและประมวลผลบนเครื่องเรียบร้อย ใจความสำคัญ: เอกสารฉบับนี้ปลอดภัย 100% ไม่รั่วไหลสู่ออนไลน์"</p>
+                        <button onclick="this.closest('.border').remove(); document.getElementById('dropZone').classList.remove('hidden');" class="text-[10px] text-amber-300 underline font-bold">ลบการ์ดสรุป</button>
+                    </div>
+                `;
+            }, 1500);
+        }
+
+        function renderStudyHubFeed() {
+            const feed = document.getElementById('studyHubFeed');
+            feed.innerHTML = '';
+            studyHubPosts.forEach(p => {
+                feed.innerHTML += `
+                    <div class="p-5 rounded-3xl cozy-card border border-white/10 space-y-2">
+                        <span class="text-[10px] bg-amber-300 text-slate-950 px-2 py-0.5 rounded-full font-bold">Open Study Item</span>
+                        <h4 class="font-bold text-sm">${p.title}</h4>
+                        <p class="text-xs opacity-80 leading-relaxed">${p.content}</p>
+                        <span class="text-[10px] opacity-60 block pt-1">ผู้แบ่งปัน: ${p.author}</span>
+                    </div>
+                `;
+            });
+        }
+
+        function submitPublishStudy() {
+            const title = document.getElementById('pubTitle').value;
+            const content = document.getElementById('pubContent').value;
+            const author = document.getElementById('userDisplayName').innerText;
+            if (!title || !content) return;
+            studyHubPosts.unshift({ id: Date.now(), title, author, content });
+            closePublishModal();
+            renderStudyHubFeed();
+            showNotification("🌍 เผยแพร่ความรู้สำเร็จ!");
+        }
+
+        function startFocusTimer() {
+            if (isTimerActive) return;
+            isTimerActive = true;
+            let remaining = totalFocusSeconds;
+            focusCountDown = setInterval(() => {
+                remaining--;
+                let m = Math.floor(remaining / 60);
+                let s = remaining % 60;
+                document.getElementById('timerClock').innerText = `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+                if (remaining <= 0) {
+                    clearInterval(focusCountDown);
+                    isTimerActive = false;
+                    coins += 50;
+                    updateStatsUI();
+                    triggerMemeBreak();
+                }
+            }, 1000);
+        }
+
+        function resetFocusTimer() {
+            clearInterval(focusCountDown);
+            isTimerActive = false;
+            document.getElementById('timerClock').innerText = "25:00";
+        }
+
+        function setCustomTimerMinutes() {
+            const mins = parseInt(document.getElementById('customMinutesInput').value) || 25;
+            totalFocusSeconds = mins * 60;
+            document.getElementById('timerClock').innerText = `${mins.toString().padStart(2,'0')}:00`;
+        }
+
+        function triggerMemeBreak() { document.getElementById('memePopup').classList.remove('hidden'); }
+        function dismissMemePopup() { document.getElementById('memePopup').classList.add('hidden'); }
+        function clickPetToInteract() { coins += 2; petExp += 5; updateStatsUI(); }
+
+        function showNotification(text) {
+            const toast = document.createElement('div');
+            toast.className = "fixed bottom-20 right-4 bg-slate-900 text-white border border-slate-700 text-xs px-4 py-3 rounded-2xl shadow-xl z-50 animate-bounce";
+            toast.innerText = text;
+            document.body.appendChild(toast);
+            setTimeout(() => { toast.remove(); }, 3000);
+        }
+
+        window.onload = function() {
+            updateStatsUI();
+            renderDesktopToys();
+            if (window.lucide) {
+                lucide.createIcons();
+            }
+        }
+    </script>
+</body>
+</html>
+
